@@ -55,7 +55,7 @@ npm install
 npm run migrate
 ```
 
-## ▶ Execução
+##  Execução
 
 ### Modo desenvolvimento (com watch):
 ```bash
