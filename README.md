@@ -2,18 +2,18 @@
 
 API REST desenvolvida em Node.js com Express e SQLite para gerenciamento de agenda (eventos) e pacientes.
 
-## 📋 Funcionalidades
+##  Funcionalidades
 
-- ✅ CRUD completo para **Agenda** (eventos/consultas)
-- ✅ CRUD completo para **Pacientes**
-- ✅ Banco de dados SQLite
-- ✅ Filtros e buscas
-- ✅ Validação de dados
-- ✅ CORS habilitado
-- ✅ Tratamento de erros
-- ✅ Estrutura organizada e escalável
+-  CRUD completo para **Agenda** (eventos/consultas)
+-  CRUD completo para **Pacientes**
+-  Banco de dados SQLite
+-  Filtros e buscas
+-  Validação de dados
+-  CORS habilitado
+-  Tratamento de erros
+-  Estrutura organizada e escalável
 
-## 🏗️ Estrutura do Projeto
+##  Estrutura do Projeto
 
 ```
 api-rest-node/
@@ -43,7 +43,7 @@ api-rest-node/
 └── README.md
 ```
 
-## 🚀 Instalação
+##  Instalação
 
 1. Instale as dependências:
 ```bash
@@ -55,7 +55,7 @@ npm install
 npm run migrate
 ```
 
-## ▶️ Execução
+## ▶ Execução
 
 ### Modo desenvolvimento (com watch):
 ```bash
@@ -69,7 +69,7 @@ npm start
 
 A API estará disponível em `http://localhost:3000`
 
-## 📚 Endpoints
+##  Endpoints
 
 ### Autenticação
 
@@ -149,7 +149,7 @@ Authorization: Bearer <token>
 
 ### Agenda (Eventos)
 
-**⚠️ Todas as rotas de agenda requerem autenticação (token JWT)**
+** Todas as rotas de agenda requerem autenticação (token JWT)**
 
 #### Listar todos os eventos
 ```
@@ -211,7 +211,7 @@ DELETE /api/agenda/:id
 
 ### Pacientes
 
-**⚠️ Todas as rotas de pacientes requerem autenticação (token JWT)**
+** Todas as rotas de pacientes requerem autenticação (token JWT)**
 
 #### Listar todos os pacientes
 ```
@@ -269,7 +269,7 @@ DELETE /api/pacientes/:id
 
 ---
 
-## 📝 Estrutura de Resposta
+##  Estrutura de Resposta
 
 ### Sucesso
 ```json
@@ -302,7 +302,7 @@ DELETE /api/pacientes/:id
 }
 ```
 
-## 🗄️ Banco de Dados
+##  Banco de Dados
 
 A API utiliza **SQLite** como banco de dados. O arquivo `database.sqlite` é criado automaticamente na raiz do projeto quando você executa as migrações.
 
@@ -319,7 +319,7 @@ npm run migrate
 **agenda:**
 - id, title, patient, start, end, date, type, status, dentista, etc.
 
-## 🔐 Autenticação
+##  Autenticação
 
 A API utiliza **JWT (JSON Web Tokens)** para autenticação.
 
@@ -336,7 +336,7 @@ curl -X GET http://localhost:3000/api/agenda \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
 ```
 
-## 📌 Notas
+##  Notas
 
 - Os dados são persistidos no banco SQLite
 - O arquivo `database.sqlite` é criado automaticamente
@@ -345,7 +345,7 @@ curl -X GET http://localhost:3000/api/agenda \
 - **Todas as rotas de agenda e pacientes requerem autenticação**
 - Tokens JWT expiram em 7 dias (configurável via `JWT_EXPIRES_IN`)
 
-## 🧪 Testando a API
+##  Testando a API
 
 Você pode testar a API usando:
 - **Postman**
@@ -382,7 +382,7 @@ curl -X POST http://localhost:3000/api/pacientes \
   }'
 ```
 
-## 🔧 Tecnologias Utilizadas
+##  Tecnologias Utilizadas
 
 - **Node.js** - Runtime JavaScript
 - **Express** - Framework web
