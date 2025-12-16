@@ -22,23 +22,43 @@ api-rest-node/
 │   │   └── database.js      # Configuração do SQLite
 │   ├── controllers/         # Controladores (camada de apresentação)
 │   │   ├── agenda.controller.js
-│   │   └── pacientes.controller.js
+│   │   ├── auth.controller.js
+│   │   ├── chat.controller.js
+│   │   ├── pacientes.controller.js
+│   │   ├── professionals.controller.js
+│   │   └── retornos.controller.js
 │   ├── database/            # Migrações e scripts do banco
+        ├── fix-profissionais-equipe.js
+        ├── fix-retornos-equipe.js
+        ├── migrate-retornos.js
+        ├── migrate-teams.js
 │   │   └── migrate.js       # Script de migração
 │   ├── middleware/          # Middlewares customizados
+        ├── auth.middleware.js
 │   │   └── errorHandler.js  # Tratamento de erros
 │   ├── routes/              # Definição de rotas
 │   │   ├── agenda.routes.js
-│   │   └── pacientes.routes.js
+│   │   ├── auth.routes.js
+│   │   ├── chat.routes.js
+│   │   ├── pacientes.routes.js
+│   │   ├── profissionais.routes.js
+│   │   └── retornos.routes.js
 │   ├── services/            # Lógica de negócio (camada de serviço)
 │   │   ├── agenda.service.js
-│   │   └── pacientes.service.js
+│   │   ├── auth.service.js
+│   │   ├── chat.service.js
+│   │   ├── equipes.service.js
+│   │   ├── pacientes.service.js
+│   │   ├── professionals.service.js
+│   │   └── retornos.service.js
 │   ├── utils/               # Utilitários
 │   │   └── response.js      # Padronização de respostas
 │   └── validators/          # Validações
 │       ├── agenda.validator.js
-│       └── pacientes.validator.js
+│       ├── pacientes.validator.js
+│       └── professinals.validator.js
 ├── server.js                # Arquivo principal
+├── install-deps.js          # Arquivo para instalação de dependências
 ├── package.json
 └── README.md
 ```
