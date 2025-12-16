@@ -1,12 +1,13 @@
-import express from 'express';
-import cors from 'cors';
-import agendaRoutes from './src/routes/agenda.routes.js';
-import pacientesRoutes from './src/routes/pacientes.routes.js';
-import authRoutes from './src/routes/auth.routes.js';
-import professionalsRoutes from './src/routes/professionals.routes.js';
-import retornosRoutes from './src/routes/retornos.routes.js';
-import { errorHandler } from './src/middleware/errorHandler.js';
-import db from './src/config/database.js';
+import express from "express";
+import cors from "cors";
+import agendaRoutes from "./src/routes/agenda.routes.js";
+import pacientesRoutes from "./src/routes/pacientes.routes.js";
+import authRoutes from "./src/routes/auth.routes.js";
+import professionalsRoutes from "./src/routes/professionals.routes.js";
+import retornosRoutes from "./src/routes/retornos.routes.js";
+import { errorHandler } from "./src/middleware/errorHandler.js";
+import db from "./src/config/database.js";
+import chatRoutes from "./src/routes/chat.routes.js";
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -16,42 +17,43 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Rotas públicas
-app.use('/api/auth', authRoutes);
+app.use("/api/auth", authRoutes);
 
 // Rotas da aplicação
-app.use('/api/agenda', agendaRoutes);
-app.use('/api/pacientes', pacientesRoutes);
-app.use('/api/professionals', professionalsRoutes);
-app.use('/api/retornos', retornosRoutes);
+app.use("/api/agenda", agendaRoutes);
+app.use("/api/pacientes", pacientesRoutes);
+app.use("/api/professionals", professionalsRoutes);
+app.use("/api/retornos", retornosRoutes);
+app.use("/api/chat", chatRoutes);
 
-app.get('/', (req, res) => {
-  res.json({ 
-    message: 'API REST para gerenciamento de agenda e pacientes',
-    version: '1.0.0',
-    database: 'SQLite',
+app.get("/", (req, res) => {
+  res.json({
+    message: "API REST para gerenciamento de agenda e pacientes",
+    version: "1.0.0",
+    database: "SQLite",
     endpoints: {
-      auth: '/api/auth',
-      agenda: '/api/agenda',
-      pacientes: '/api/pacientes',
-      professionals: '/api/professionals',
-      retornos: '/api/retornos'
-    }
+      auth: "/api/auth",
+      agenda: "/api/agenda",
+      pacientes: "/api/pacientes",
+      professionals: "/api/professionals",
+      retornos: "/api/retornos",
+    },
   });
 });
 
 app.use(errorHandler);
 
 app.use((req, res) => {
-  res.status(404).json({ 
+  res.status(404).json({
     success: false,
-    error: 'Rota não encontrada',
-    path: req.path 
+    error: "Rota não encontrada",
+    path: req.path,
   });
 });
 
-process.on('SIGINT', () => {
+process.on("SIGINT", () => {
   db.close();
-  console.log('\nConexão com o banco de dados fechada');
+  console.log("\nConexão com o banco de dados fechada");
   process.exit(0);
 });
 
