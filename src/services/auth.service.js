@@ -203,5 +203,113 @@ export const AuthService = {
       role: 'profissional',
       tipo: 'profissional'
     };
+  },
+
+  // Listar todos os usuários (apenas para admin)
+  findAllUsers: (filters = {}) => {
+    let query = 'SELECT id, nome, email, role, equipeId, ativo, createdAt, updatedAt FROM usuarios WHERE 1=1';
+    const params = [];
+
+    if (filters.role) {
+      query += ' AND role = ?';
+      params.push(filters.role);
+    }
+
+    if (filters.ativo !== undefined) {
+      query += ' AND ativo = ?';
+      params.push(filters.ativo ? 1 : 0);
+    }
+
+    if (filters.busca) {
+      query += ' AND (nome LIKE ? OR email LIKE ?)';
+      const searchTerm = `%${filters.busca}%`;
+      params.push(searchTerm, searchTerm);
+    }
+
+    query += ' ORDER BY createdAt DESC';
+
+    const stmt = db.prepare(query);
+    const usuarios = stmt.all(...params);
+    
+    return usuarios.map(u => ({
+      ...u,
+      ativo: u.ativo === 1,
+      tipo: 'usuario'
+    }));
+  },
+
+  // Atualizar usuário
+  updateUser: async (id, userData) => {
+    const now = new Date().toISOString();
+    const user = AuthService.findById(id, 'usuario');
+    
+    if (!user) {
+      throw new Error('Usuário não encontrado');
+    }
+
+    // Verificar se email está sendo alterado e se já existe
+    if (userData.email && userData.email !== user.email) {
+      const existingUser = db.prepare('SELECT * FROM usuarios WHERE email = ? AND id != ?').get(userData.email, id);
+      const existingProfissional = db.prepare('SELECT * FROM profissionais WHERE email = ?').get(userData.email);
+      
+      if (existingUser || existingProfissional) {
+        throw new Error('E-mail já cadastrado');
+      }
+    }
+
+    const fields = [];
+    const values = [];
+
+    if (userData.nome !== undefined) {
+      fields.push('nome = ?');
+      values.push(userData.nome.trim());
+    }
+
+    if (userData.email !== undefined) {
+      fields.push('email = ?');
+      values.push(userData.email.trim().toLowerCase());
+    }
+
+    if (userData.role !== undefined) {
+      fields.push('role = ?');
+      values.push(userData.role);
+    }
+
+    if (userData.ativo !== undefined) {
+      fields.push('ativo = ?');
+      values.push(userData.ativo ? 1 : 0);
+    }
+
+    if (userData.senha) {
+      const senhaHash = await bcrypt.hash(userData.senha, 10);
+      fields.push('senha = ?');
+      values.push(senhaHash);
+    }
+
+    fields.push('updatedAt = ?');
+    values.push(now);
+    values.push(id);
+
+    const query = `UPDATE usuarios SET ${fields.join(', ')} WHERE id = ?`;
+    const stmt = db.prepare(query);
+    stmt.run(...values);
+
+    return AuthService.findById(id, 'usuario');
+  },
+
+  // Deletar/Inativar usuário
+  deleteUser: (id) => {
+    const now = new Date().toISOString();
+    const user = AuthService.findById(id, 'usuario');
+    
+    if (!user) {
+      throw new Error('Usuário não encontrado');
+    }
+
+    // Soft delete - apenas inativar
+    const stmt = db.prepare('UPDATE usuarios SET ativo = 0, updatedAt = ? WHERE id = ?');
+    const result = stmt.run(now, id);
+    
+    return result.changes > 0;
   }
 };

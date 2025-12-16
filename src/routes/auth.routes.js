@@ -19,4 +19,16 @@ router.post('/definir-senha', AuthController.definirSenha);
 // GET /api/auth/me - Obter usuário atual (protegido)
 router.get('/me', authMiddleware, AuthController.getMe);
 
+// POST /api/auth/register-suporte - Registrar novo usuário de suporte (protegido)
+router.post('/register-suporte', authMiddleware, AuthController.registerSuporte);
+
+// GET /api/auth/usuarios - Listar todos os usuários (apenas admin)
+router.get('/usuarios', authMiddleware, AuthController.getAllUsers);
+
+// PUT /api/auth/usuarios/:id - Atualizar usuário (apenas admin)
+router.put('/usuarios/:id', authMiddleware, AuthController.updateUser);
+
+// DELETE /api/auth/usuarios/:id - Deletar usuário (apenas admin)
+router.delete('/usuarios/:id', authMiddleware, AuthController.deleteUser);
+
 export default router;

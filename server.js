@@ -5,6 +5,8 @@ import pacientesRoutes from './src/routes/pacientes.routes.js';
 import authRoutes from './src/routes/auth.routes.js';
 import professionalsRoutes from './src/routes/professionals.routes.js';
 import retornosRoutes from './src/routes/retornos.routes.js';
+import mensagensRoutes from './src/routes/mensagens.routes.js';
+import suporteUsuariosRoutes from './src/routes/suporteUsuarios.routes.js';
 import { errorHandler } from './src/middleware/errorHandler.js';
 import db from './src/config/database.js';
 
@@ -23,6 +25,8 @@ app.use('/api/agenda', agendaRoutes);
 app.use('/api/pacientes', pacientesRoutes);
 app.use('/api/professionals', professionalsRoutes);
 app.use('/api/retornos', retornosRoutes);
+app.use('/api/mensagens', mensagensRoutes);
+app.use('/api/suporte-usuarios', suporteUsuariosRoutes);
 
 app.get('/', (req, res) => {
   res.json({ 
@@ -34,7 +38,9 @@ app.get('/', (req, res) => {
       agenda: '/api/agenda',
       pacientes: '/api/pacientes',
       professionals: '/api/professionals',
-      retornos: '/api/retornos'
+      retornos: '/api/retornos',
+      mensagens: '/api/mensagens',
+      suporteUsuarios: '/api/suporte-usuarios'
     }
   });
 });

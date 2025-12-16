@@ -139,5 +139,168 @@ export const AuthController = {
     } catch (error) {
       return sendError(res, 'Erro ao buscar usuário', error.message);
     }
+  },
+
+  // POST /api/auth/register-suporte - Registrar novo usuário de suporte (protegido)
+  registerSuporte: async (req, res) => {
+    try {
+      // Verificar se o usuário tem permissão (admin ou suporte)
+      const user = req.user;
+      if (user.role !== 'suporte' && user.role !== 'admin') {
+        return sendError(res, 'Acesso negado. Apenas administradores ou usuários de suporte podem cadastrar suportes', null, 403);
+      }
+
+      const { nome, email, senha, usuariosIds } = req.body;
+
+      // Validações
+      const errors = [];
+
+      if (!nome || !nome.trim()) {
+        errors.push('Nome é obrigatório');
+      }
+
+      if (!email || !email.trim()) {
+        errors.push('Email é obrigatório');
+      } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errors.push('Email inválido');
+      }
+
+      if (!senha || senha.length < 6) {
+        errors.push('Senha deve ter no mínimo 6 caracteres');
+      }
+
+      if (errors.length > 0) {
+        return sendValidationError(res, errors);
+      }
+
+      // Registrar com role 'suporte'
+      const result = await AuthService.register({ nome, email, senha, role: 'suporte' });
+
+      // Se houver usuários para atribuir, fazer as atribuições
+      if (usuariosIds && Array.isArray(usuariosIds) && usuariosIds.length > 0) {
+        const { SuporteUsuariosService } = await import('../services/suporteUsuarios.service.js');
+        for (const usuarioId of usuariosIds) {
+          try {
+            await SuporteUsuariosService.atribuirUsuario(result.user.id, usuarioId);
+          } catch (error) {
+            // Log do erro mas não interrompe o cadastro
+            console.error(`Erro ao atribuir usuário ${usuarioId} ao suporte:`, error.message);
+          }
+        }
+      }
+
+      return sendSuccess(res, result, 'Usuário de suporte criado com sucesso', 201);
+    } catch (error) {
+      if (error.message === 'Email já cadastrado') {
+        return sendError(res, error.message, null, 409);
+      }
+      return sendError(res, 'Erro ao criar usuário de suporte', error.message);
+    }
+  },
+
+  // GET /api/auth/usuarios - Listar todos os usuários (apenas admin)
+  getAllUsers: async (req, res) => {
+    try {
+      // Verificar se o usuário é admin
+      const user = req.user;
+      if (user.role !== 'admin') {
+        return sendError(res, 'Acesso negado. Apenas administradores podem acessar esta rota', null, 403);
+      }
+
+      const filters = {
+        role: req.query.role,
+        ativo: req.query.ativo !== undefined ? req.query.ativo === 'true' : undefined,
+        busca: req.query.busca
+      };
+
+      const usuarios = AuthService.findAllUsers(filters);
+      
+      return sendSuccess(res, usuarios);
+    } catch (error) {
+      return sendError(res, 'Erro ao buscar usuários', error.message);
+    }
+  },
+
+  // PUT /api/auth/usuarios/:id - Atualizar usuário (apenas admin)
+  updateUser: async (req, res) => {
+    try {
+      // Verificar se o usuário é admin
+      const user = req.user;
+      if (user.role !== 'admin') {
+        return sendError(res, 'Acesso negado. Apenas administradores podem atualizar usuários', null, 403);
+      }
+
+      const { id } = req.params;
+      const { nome, email, role, ativo, senha } = req.body;
+
+      // Validações
+      const errors = [];
+
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errors.push('Email inválido');
+      }
+
+      if (senha && senha.length < 6) {
+        errors.push('Senha deve ter no mínimo 6 caracteres');
+      }
+
+      if (role && !['admin', 'suporte', 'user'].includes(role)) {
+        errors.push('Role inválido');
+      }
+
+      if (errors.length > 0) {
+        return sendValidationError(res, errors);
+      }
+
+      const userData = {};
+      if (nome !== undefined) userData.nome = nome;
+      if (email !== undefined) userData.email = email;
+      if (role !== undefined) userData.role = role;
+      if (ativo !== undefined) userData.ativo = ativo;
+      if (senha) userData.senha = senha;
+
+      const usuarioAtualizado = await AuthService.updateUser(id, userData);
+      
+      return sendSuccess(res, usuarioAtualizado, 'Usuário atualizado com sucesso');
+    } catch (error) {
+      if (error.message === 'Usuário não encontrado') {
+        return sendError(res, error.message, null, 404);
+      }
+      if (error.message === 'E-mail já cadastrado') {
+        return sendError(res, error.message, null, 409);
+      }
+      return sendError(res, 'Erro ao atualizar usuário', error.message);
+    }
+  },
+
+  // DELETE /api/auth/usuarios/:id - Deletar/Inativar usuário (apenas admin)
+  deleteUser: async (req, res) => {
+    try {
+      // Verificar se o usuário é admin
+      const user = req.user;
+      if (user.role !== 'admin') {
+        return sendError(res, 'Acesso negado. Apenas administradores podem deletar usuários', null, 403);
+      }
+
+      const { id } = req.params;
+
+      // Não permitir que o admin delete a si mesmo
+      if (parseInt(id) === user.id) {
+        return sendError(res, 'Você não pode deletar seu próprio usuário', null, 400);
+      }
+
+      const deletado = AuthService.deleteUser(id);
+
+      if (deletado) {
+        return sendSuccess(res, { id }, 'Usuário inativado com sucesso');
+      } else {
+        return sendError(res, 'Erro ao deletar usuário');
+      }
+    } catch (error) {
+      if (error.message === 'Usuário não encontrado') {
+        return sendError(res, error.message, null, 404);
+      }
+      return sendError(res, 'Erro ao deletar usuário', error.message);
+    }
   }
 };

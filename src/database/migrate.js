@@ -122,6 +122,45 @@ try {
   `);
 
   db.exec(`
+    CREATE TABLE IF NOT EXISTS mensagens (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      remetenteId INTEGER NOT NULL,
+      remetenteTipo TEXT NOT NULL,
+      remetenteNome TEXT NOT NULL,
+      destinatarioId INTEGER,
+      destinatarioTipo TEXT,
+      mensagem TEXT NOT NULL,
+      lida INTEGER DEFAULT 0,
+      mensagemOriginalId INTEGER,
+      equipeId INTEGER,
+      createdAt TEXT NOT NULL,
+      updatedAt TEXT NOT NULL,
+      FOREIGN KEY (equipeId) REFERENCES equipes(id),
+      FOREIGN KEY (mensagemOriginalId) REFERENCES mensagens(id) ON DELETE CASCADE
+    )
+  `);
+
+  // Adicionar coluna mensagemOriginalId se não existir (para migrações antigas)
+  try {
+    db.exec(`ALTER TABLE mensagens ADD COLUMN mensagemOriginalId INTEGER REFERENCES mensagens(id) ON DELETE CASCADE`);
+  } catch (error) {
+    // Coluna já existe, ignorar erro
+  }
+
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS suporte_usuarios (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      suporteId INTEGER NOT NULL,
+      usuarioId INTEGER NOT NULL,
+      createdAt TEXT NOT NULL,
+      updatedAt TEXT NOT NULL,
+      FOREIGN KEY (suporteId) REFERENCES usuarios(id) ON DELETE CASCADE,
+      FOREIGN KEY (usuarioId) REFERENCES usuarios(id) ON DELETE CASCADE,
+      UNIQUE(suporteId, usuarioId)
+    )
+  `);
+
+  db.exec(`
     CREATE INDEX IF NOT EXISTS idx_equipes_nome ON equipes(nome);
     CREATE INDEX IF NOT EXISTS idx_usuarios_email ON usuarios(email);
     CREATE INDEX IF NOT EXISTS idx_usuarios_equipeId ON usuarios(equipeId);
@@ -143,10 +182,18 @@ try {
     CREATE INDEX IF NOT EXISTS idx_retornos_dataRetorno ON retornos(dataRetorno);
     CREATE INDEX IF NOT EXISTS idx_retornos_status ON retornos(status);
     CREATE INDEX IF NOT EXISTS idx_retornos_equipeId ON retornos(equipeId);
+    CREATE INDEX IF NOT EXISTS idx_mensagens_remetenteId ON mensagens(remetenteId);
+    CREATE INDEX IF NOT EXISTS idx_mensagens_destinatarioId ON mensagens(destinatarioId);
+    CREATE INDEX IF NOT EXISTS idx_mensagens_lida ON mensagens(lida);
+    CREATE INDEX IF NOT EXISTS idx_mensagens_equipeId ON mensagens(equipeId);
+    CREATE INDEX IF NOT EXISTS idx_mensagens_createdAt ON mensagens(createdAt);
+    CREATE INDEX IF NOT EXISTS idx_mensagens_mensagemOriginalId ON mensagens(mensagemOriginalId);
+    CREATE INDEX IF NOT EXISTS idx_suporte_usuarios_suporteId ON suporte_usuarios(suporteId);
+    CREATE INDEX IF NOT EXISTS idx_suporte_usuarios_usuarioId ON suporte_usuarios(usuarioId);
   `);
 
   console.log('Migrações executadas com sucesso!');
-  console.log('Tabelas criadas: equipes, usuarios, profissionais, pacientes, agenda, retornos');
+  console.log('Tabelas criadas: equipes, usuarios, profissionais, pacientes, agenda, retornos, mensagens, suporte_usuarios');
 } catch (error) {
   console.error('Erro ao executar migrações:', error);
   process.exit(1);

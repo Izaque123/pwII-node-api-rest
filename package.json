@@ -7,7 +7,10 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "migrate": "node src/database/migrate.js"
+    "migrate": "node src/database/migrate.js",
+    "create-admin": "node src/database/create-admin.js",
+    "create-admin:cli": "node src/database/create-admin-cli.js",
+    "clear-mensagens": "node src/database/clear-mensagens.js"
   },
   "keywords": [
     "api",

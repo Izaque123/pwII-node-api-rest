@@ -33,6 +33,7 @@ export const authMiddleware = (req, res, next) => {
       ...user,
       equipeId: decoded.equipeId || user.equipeId,
       tipo: tipo,
+      role: decoded.role || user.role || (tipo === 'profissional' ? 'profissional' : 'user'),
       // Se for profissional, incluir nome no req.user
       nome: tipo === 'profissional' ? (decoded.nome || user.nome) : user.nome
     };
