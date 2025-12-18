@@ -2,7 +2,7 @@ import { ChatService } from '../services/chat.service.js';
 import { sendError } from '../utils/response.js'; 
 
 export const ChatController = {
-    // Processa uma nova mensagem mandanda pelo usuário
+    // Processa uma nova mensagem mandanda pelo usuário.
     sendMessage: async (req, res) => {
         try {
             const { message, history } = req.body;

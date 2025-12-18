@@ -4,7 +4,7 @@ import { ChatController } from '../controllers/chat.controller.js';
 
 const router = express.Router();
 
-// Rota POST http://localhost:3000/api/chat
+// Rota POST  http://localhost:3000/api/chat
 router.post('/', ChatController.sendMessage);
 
 export default router;
